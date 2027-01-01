@@ -9,7 +9,7 @@ body{margin:0;background:var(--negro);color:#fff;font:400 17px/1.45 "Space Grote
 #lienzo canvas{display:block}
 body::before{content:"";position:fixed;inset:0 0 auto;height:60vh;background:radial-gradient(ellipse 52vw 46vh at 12vw 8vh,#171717e6,#17171799 50%,#17171700);z-index:1;pointer-events:none}
 header,#panel,#rotulos{z-index:2}
-header{position:fixed;left:0;top:0;margin:clamp(16px,3vw,36px);padding-left:clamp(14px,1.6vw,22px);border-left:6px solid var(--ambar);max-width:min(30rem,calc(100vw - 32px));pointer-events:none}
+header{position:fixed;left:0;top:0;margin:clamp(16px,3vw,36px);padding-left:clamp(14px,1.6vw,22px);border-left:6px solid var(--ambar);max-width:min(25rem,calc(100vw - 32px));pointer-events:none}
 h1{font-size:clamp(24px,3.2vw,42px);line-height:1.06;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
 header p{margin:10px 0 0;font-weight:300}
 #panel{position:fixed;left:0;right:0;bottom:0;padding:clamp(14px,2.4vw,28px) clamp(16px,3vw,36px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;pointer-events:none}

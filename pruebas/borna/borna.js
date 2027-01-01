@@ -335,10 +335,12 @@ const rotulos = Object.entries(ROT).map(([pieza, [t, p]]) => { const e = documen
 
 /* ---------- ANIMACIÓN ---------- */
 const suave = (a, b, dt, v = 6) => quieto ? b : Math.abs(a - b) < 0.0005 ? b : a + (b - a) * (1 - Math.exp(-v * dt));
-let antes = performance.now(), sep = 0, pu = 0, tiempo = 0;
+let antes = performance.now(), sep = 0, pu = 0, tiempo = 0, lento = 0.016, cuenta = 0;
 const m4 = new T.Matrix4(), P = V(0, 0, 0);
 function paso(ahora) {
-  const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; tiempo += dt;
+  const real = (ahora - antes) / 1000, dt = Math.min(0.05, real); antes = ahora; tiempo += dt;
+  // si el aparato va justo, menos puntos por pulgada y sigue fluido
+  if (document.hasFocus() && real < 0.2) { lento = lento * 0.95 + real * 0.05; if (++cuenta > 60 && lento > 0.028 && render.getPixelRatio() > 1) { render.setPixelRatio(Math.max(1, render.getPixelRatio() * 0.75)); cuenta = 0; lento = 0.016; } }
   if (vuelo) {
     vuelo.k = Math.min(1, vuelo.k + dt / 1.1); const k = vuelo.k * vuelo.k * (3 - 2 * vuelo.k);
     camara.position.lerpVectors(vuelo.p0, vuelo.p, k); mandos.target.lerpVectors(vuelo.t0, vuelo.t, k);
