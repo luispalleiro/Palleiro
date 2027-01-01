@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luis Palleiro · Delineante eléctrico de subestaciones</title>
-<meta name="description" content="Delineante eléctrico de subestaciones. AutoCAD, E3.series y modelado BIM en Revit. Asturias.">
+<meta name="description" content="Luis Palleiro, delineante eléctrico de subestaciones y líneas de alta tensión. AutoCAD, E3.series y modelado BIM en Revit. Asturias o en remoto.">
 <meta name="author" content="Palleiro 2026">
 <!-- BORRADOR: esta línea evita que Google la enseñe. Se quita al publicarla de verdad. -->
 <meta name="robots" content="noindex">
@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://luispalleiro.com/">
 <link rel="canonical" href="https://luispalleiro.com/">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/estilo.css?v=2">
+<link rel="stylesheet" href="css/estilo.css?v=3">
 </head>
 <body>
 
@@ -30,7 +30,9 @@
 <section class="inicio" id="inicio">
   <div class="filete">
     <h1>Subestaciones eléctricas, <span class="junto">del plano al modelo.</span></h1>
-    <p class="entrada">Soy delineante eléctrico. Trabajo en AutoCAD y E3.series, y modelo en Revit.</p>
+    <p class="entrada">Soy Luis Palleiro, delineante eléctrico especializado en subestaciones y líneas de alta tensión. Trabajo en AutoCAD y E3.series, modelo en Revit y he creado más de 200 rutinas en AutoLISP.</p>
+    <p class="entrada">Disponible ya, en Asturias o en remoto, y puedo viajar.</p>
+    <p class="botones"><a class="boton" href="planos.html">Ver planos</a><a class="boton anil" href="#contacto">Contactar conmigo</a></p>
   </div>
 </section>
 <div class="alzado" tabindex="0" role="region" aria-label="Alzado de la subestación">
@@ -108,7 +110,7 @@
     <h2>¿Hablamos?</h2>
     <p>Vivo en Asturias y me puedo incorporar ya. Me interesan puestos de delineante o modelador en subestaciones y alta tensión, aquí o en remoto, y puedo viajar.</p>
     <a class="correo" id="correo" href="#contacto">luispalleiro33 (arroba) gmail.com</a>
-    <p>Si me escribes, te mando el currículum.</p>
+    <p class="botones"><a class="boton" id="cv" href="#contacto">Solicitar currículum</a><button class="boton linea" id="copiar" type="button">Copiar la dirección</button></p>
   </div>
   <div class="firma">
     <p>© Palleiro 2026. Terreno y ortofoto: MDT05 y PNOA © Instituto Geográfico Nacional, CC BY 4.0. Los créditos de música y modelos están al final de cada vídeo.</p>
@@ -120,6 +122,13 @@
   // El correo se monta aquí para que no lo copien los robots de spam.
   const c = document.getElementById('correo'), d = ['luispalleiro33', 'gmail.com'].join('@');
   c.textContent = d; c.href = 'mailto:' + d;
+  document.getElementById('cv').href = 'mailto:' + d + '?subject=' + encodeURIComponent('Solicitud de currículum');
+  const b = document.getElementById('copiar');
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(d); b.textContent = 'Dirección copiada'; }
+    catch { getSelection().selectAllChildren(c); b.textContent = 'Seleccionada: cópiala'; }
+    setTimeout(() => b.textContent = 'Copiar la dirección', 2500);
+  };
 
   // El vídeo se abre en la propia página. YouTube no carga nada hasta que se pulsa.
   // Abriendo el archivo desde el disco, YouTube no deja incrustar: se abre aparte.
