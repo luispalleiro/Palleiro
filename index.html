@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://luispalleiro.com/">
 <link rel="canonical" href="https://luispalleiro.com/">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/estilo.css?v=6">
+<link rel="stylesheet" href="css/estilo.css?v=7">
 </head>
 <body>
 
@@ -139,13 +139,25 @@
     f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
     if (caja.tagName === 'A') { const n = document.createElement('div'); n.className = 'foto'; n.append(f); caja.replaceWith(n); }
     else caja.replaceChildren(f);
+    return f;
+  };
+  // Pantalla completa y, en el móvil, girado a horizontal. El iPhone no deja hacerlo desde la página: allí no sale el botón.
+  const llenar = async f => {
+    try { await (f.requestFullscreen ? f.requestFullscreen() : f.webkitRequestFullscreen()); await screen.orientation.lock('landscape'); }
+    catch { /* en el ordenador no hay nada que girar */ }
   };
   document.addEventListener('click', e => {
     if (!location.protocol.startsWith('http') || e.ctrlKey || e.metaKey) return;
     const p = e.target.closest('[data-para]');
     const caja = p ? document.querySelector('[data-yt="' + p.dataset.para + '"]') : e.target.closest('[data-yt]');
     if (!caja) return;
-    e.preventDefault(); document.querySelector('[data-para="' + caja.dataset.yt + '"]')?.remove(); poner(caja);
+    e.preventDefault();
+    const ver = document.querySelector('[data-para="' + caja.dataset.yt + '"]'), f = poner(caja);
+    if (!ver) return;
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { ver.remove(); return; }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = ver.className + ' llena'; b.textContent = 'Pantalla completa';
+    b.onclick = () => llenar(f); ver.replaceWith(b);
   });
 }
 </script>
