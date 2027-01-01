@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © Palleiro 2026 · luispalleiro.com · borna que se toca, v10 -->
+<!-- © Palleiro 2026 · luispalleiro.com · el armario L-1 entero, v20 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -9,30 +9,34 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
 <link rel="stylesheet" href="borna.css?v=3">
+<style>
+#mas{pointer-events:auto;display:inline-block;margin-top:10px;font-weight:700;color:#fff;text-underline-offset:.25em;text-decoration-color:var(--ambar);text-decoration-thickness:2px}
+#mas[hidden]{display:none}
+@media(max-width:700px){h1{font-size:22px}header p{font-size:15px;margin-top:6px}}
+</style>
 </head>
 <body>
-<div id="lienzo" aria-label="Regletero de cuatro bornas en 3D. Se gira arrastrando."></div>
+<div id="lienzo" aria-label="Armario de protección de una línea de 66 kV en 3D. Se gira arrastrando y se abre tocándolo."></div>
 
 <header>
   <a class="volver" href="../../">Luis Palleiro</a>
   <h1>Dentro del armario de protección</h1>
-  <p id="pista">Arrastra para girar. Toca una corredera amarilla para abrirla.</p>
+  <p id="pista">Cargando el armario…</p>
 </header>
 
-<div id="rotulos" aria-hidden="true"></div>
-
 <section id="panel">
-  <div id="estado" role="status"><strong></strong><span></span></div>
+  <div id="estado" role="status"><strong></strong><span></span><a id="mas" href="../regletero/" hidden>Tocar estas bornas de cerca</a></div>
   <div id="botones">
-    <button id="b-puente" type="button">Poner el puente</button>
-    <button id="b-abrir" type="button">Abrir las correderas</button>
-    <button id="b-sacar" type="button" class="anil">Sacar una borna</button>
-    <button id="b-piezas" type="button" class="anil" hidden>Separar las piezas</button>
+    <button id="b-puerta" type="button">Abrir la puerta</button>
+    <button id="b-bastidor" type="button">Girar el bastidor</button>
+    <button id="b-reles" type="button" class="anil">Ir a los relés</button>
+    <button id="b-bornas" type="button" class="anil">Ir a las bornas</button>
+    <button id="b-todo" type="button" class="anil" hidden>Ver el armario entero</button>
   </div>
 </section>
 
-<script src="three-local.js"></script>
-<script src="datos-borna13.js?v=2"></script>
-<script src="piezas.js?v=2"></script><script src="armario.js?v=2"></script>
+<script src="three-local.js?v=2"></script>
+<script src="datos-armario.js?v=1"></script>
+<script src="piezas-armario.js?v=1"></script><script src="armario.js?v=3"></script>
 </body>
 </html>

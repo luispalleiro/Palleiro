@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- © Palleiro 2026 · luispalleiro.com · borna que se toca, v10 -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuatro bornas de cerca · Luis Palleiro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Palleiro 2026">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../img/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="borna.css?v=3">
+</head>
+<body>
+<div id="lienzo" aria-label="Regletero de cuatro bornas en 3D. Se gira arrastrando."></div>
+
+<header>
+  <a class="volver" href="../armario/">Volver al armario</a>
+  <h1>Cuatro bornas de cerca</h1>
+  <p id="pista">Arrastra para girar. Toca una corredera amarilla para abrirla.</p>
+</header>
+
+<div id="rotulos" aria-hidden="true"></div>
+
+<section id="panel">
+  <div id="estado" role="status"><strong></strong><span></span></div>
+  <div id="botones">
+    <button id="b-puente" type="button">Poner el puente</button>
+    <button id="b-abrir" type="button">Abrir las correderas</button>
+    <button id="b-sacar" type="button" class="anil">Sacar una borna</button>
+    <button id="b-piezas" type="button" class="anil" hidden>Separar las piezas</button>
+  </div>
+</section>
+
+<script src="three-local.js"></script>
+<script src="datos-borna13.js?v=2"></script>
+<script src="piezas.js?v=2"></script><script src="armario.js?v=2"></script>
+</body>
+</html>
