@@ -7,8 +7,8 @@ const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- CONFIGURACIÓN ---------- */
 const FASES = ['IR', 'IS', 'IT', 'IN'];        // de izquierda a derecha
 const RECORRIDO = 9;                           // mm que se desliza la corredera (criterio)
-const X_TI = -14.747, X_RELE = 19.134;         // eje de las tomas de prueba
-const Z_BARRA = 28.84;
+const X_TI = -22, X_RELE = 22;                 // eje de los espárragos y de las tomas de prueba
+const Z_BARRA = 20.6;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TEXTOS = {
   cuerpo: ['Cuerpo aislante', 'Se clava en el carril y separa esta borna de la siguiente.'],
@@ -16,8 +16,8 @@ const TEXTOS = {
   barraRele: ['Barra del lado del relé', 'De aquí sale el cable hacia la protección.'],
   corredera: ['Corredera', 'Une las dos barras. Al deslizarla, el circuito se corta a la vista.'],
   mando: ['Corredera', 'Une las dos barras. Al deslizarla, el circuito se corta a la vista.'],
-  apriete: ['Tornillo de apriete', 'Sujeta la puntera del cable. Se aprieta entre 0,8 y 1 Nm.'],
-  tornilloToma: ['Tornillo de la toma', 'Fija la toma de prueba a la barra.'],
+  esparrago: ['Espárrago M4', 'Atraviesa el ojal del cable: aunque se afloje la tuerca, el hilo no se suelta.'],
+  tuerca: ['Tuerca y arandela', 'Aprietan el terminal de ojal contra la barra.'],
   toma: ['Toma de prueba de 4 mm', 'Para el puente de cortocircuito o para medir sin soltar cables.'],
   puente: ['Puente de cortocircuito', 'Une las cuatro bornas por el lado del transformador: la corriente vuelve sin pasar por el relé.'],
   carril: ['Carril de 35 mm', 'El carril normalizado donde se clavan las bornas.'],
@@ -66,7 +66,7 @@ const plastico = (c, r = 0.5) => new T.MeshPhysicalMaterial({color: c, roughness
 const metal = (c, r) => new T.MeshStandardMaterial({color: c, metalness: 1, roughness: r});
 const MAT = {
   CUERPO: plastico('#6e7275', 0.55), MANDO: plastico('#f0b400', 0.38), METAL: metal('#d9d4c8', 0.3),
-  CABLE: plastico('#161616', 0.45), COLLARIN: plastico('#9a9a9a', 0.4), MANGUITO: plastico('#f4f1e6', 0.6),
+  CABLE: plastico('#161616', 0.45), COLLARIN: plastico('#2d6aa8', 0.4), MANGUITO: plastico('#f4f1e6', 0.6),
   CARRIL: metal('#c3ccd2', 0.4), CANALETA: plastico('#7b7f7e', 0.6), TOPE: plastico('#74787a', 0.55), HUECO: new T.MeshStandardMaterial({color: '#0c0c0c', roughness: 1}), SOMBRA: new T.MeshStandardMaterial({color: '#0c0c0c', roughness: 1})
 };
 
@@ -129,14 +129,15 @@ const geo = {
   ext: BORNA.extrusiones.map(e => ({...e, g: extruir(e.contornos, e.y0, e.y1, e.material === 'CUERPO' ? 0.15 : 0.22)})),
   rev: BORNA.revoluciones.map(r => ({...r, g: girar(r.perfil)})),
   ranura: new T.BoxGeometry(4.6, 0.7, 0.5),
+  hexa: new T.CylinderGeometry(4.04, 4.04, 3.2, 6),
   tornillo: new T.CylinderGeometry(2.55, 2.55, 0.3, 32)
 };
 // hacia dónde se va cada pieza al separarla [x, y, z] en mm
 const SEPARAR = {
-  cuerpo: [0, 0, 0], barraTI: [-4, 32, 0], barraRele: [4, 32, 0], corredera: [0, 58, 0], mando: [0, 58, 12],
-  aprieteTI: [-4, 26, 20], aprieteRele: [4, 26, 20], tornilloTomaTI: [0, 26, 22], tornilloTomaRele: [0, 26, 22], tomaTI: [0, 26, 34], tomaRele: [0, 26, 34]
+  cuerpo: [0, 0, 0], barraTI: [-5, 34, 0], barraRele: [5, 34, 0], corredera: [0, 62, 0], mando: [0, 62, 12],
+  esparragoTI: [-5, 34, 8], esparragoRele: [5, 34, 8], tuercaTI: [-5, 34, 24], tuercaRele: [5, 34, 24], tomaTI: [-5, 34, 32], tomaRele: [5, 34, 32]
 };
-const TIPO = p => p.startsWith('apriete') ? 'apriete' : p.startsWith('tornilloToma') ? 'tornilloToma' : p.startsWith('toma') ? 'toma' : p;
+const TIPO = p => p.replace(/^(esparrago|tuerca|toma)(TI|Rele)$/, '$1');
 
 const bornas = [];
 function crearBorna(i) {
@@ -146,17 +147,13 @@ function crearBorna(i) {
   geo.rev.forEach((r, n) => {
     const o = malla(r.g, MAT[r.material], TIPO(r.pieza), {borna: i});
     o.position.y = BORNA.eje;
-    if (r.pieza.startsWith('apriete')) {       // ranura del destornillador, cada una a su aire
-      const s = new T.Mesh(geo.ranura, MAT.HUECO); s.position.z = 42.3; s.rotation.z = (i * 7 + n * 13) % 6 * 0.55; s.userData = o.userData; o.add(s);
-    }
+    if (r.pieza.startsWith('tuerca')) { const h = malla(geo.hexa, MAT.METAL, 'tuerca', {borna: i}); h.rotation.set(Math.PI / 2, i * 0.4 + n, 0); h.position.z = 24.4; o.add(h); }
     pon(o, r.pieza, r.x);
   });
-  // numeración: una chapita en cada hombro
-  for (const x of [-30.4, 33.9]) {
-    const t = rotulo(String(i + 1), 6, 4.4, '#f6f4ec', 0.86);
-    t.position.set(x, 4, 49.08); t.rotation.z = -Math.PI / 2; t.userData = {tipo: 'cuerpo', borna: i}; t.receiveShadow = true;
-    pon(t, 'cuerpo');
-  }
+  // numeración: una chapita sobre la caja central
+  const base = bloque(10.4, 16, 2, 12.9, 31, 32.2, MAT.CUERPO, 'cuerpo', {borna: i}); pon(base, 'cuerpo');
+  const t = rotulo(String(i + 1), 9.6, 4.8, '#f6f4ec', 0.9);
+  t.position.set(13.2, BORNA.eje, 32.3); t.rotation.z = -Math.PI / 2; t.userData = {tipo: 'cuerpo', borna: i}; t.receiveShadow = true; pon(t, 'cuerpo');
   g.position.y = (FASES.length - 1 - i) * BORNA.paso;
   regletero.add(g);
   return {g, piezas, abierta: 0, abiertaA: 0, sube: 0};
@@ -215,32 +212,37 @@ const caminos = [];
 FASES.forEach((f, i) => {
   const y = bornas[i].g.position.y + BORNA.eje;
   for (const lado of [-1, 1]) {
-    const x0 = lado < 0 ? -36 : 41, g = new T.Group(), tipo = lado < 0 ? 'cableTI' : 'cableRele';
-    const azar = Math.sin(i * 12.9 + lado * 4.1);            // ningún cable igual a otro
-    const curva = new T.CatmullRomCurve3([V(x0 + lado * 7, y, 24.7), V(x0 + lado * 15, y, 24.7), V(x0 + lado * (26 + azar * 2), y + azar * 1.1, 28 + azar * 2.4), V(lado * 84, y, 25 + azar * 1.5), V(lado * 100, y + azar * 3, 22)]);
-    g.add(malla(new T.TubeGeometry(curva, 60, 2.05, 16), MAT.CABLE, tipo, {borna: i}));
-    const revX = (p, m) => { const o = malla(new T.LatheGeometry(p.map(([r, h]) => new T.Vector2(r, h)), 24), m, tipo, {borna: i}); o.rotation.z = lado * -Math.PI / 2; o.position.set(x0, y, 24.7); g.add(o); return o; };
-    revX([[0, -10], [1.65, -10], [1.65, 0], [0, 0]], MAT.METAL);
-    revX([[0, 0], [2, 0], [2.65, 1.6], [2.65, 7.5], [0, 7.5]], MAT.COLLARIN);
-    revX([[2.1, 8.6], [2.6, 8.6], [2.6, 17], [2.1, 17]], MAT.MANGUITO);
-    const t = rotulo(f, 7.4, 3.6, '#f4f1e6', 1.05); t.position.set(x0 + lado * 12.8, y, 27.35); t.scale.set(0.72, 0.9, 1);
+    const x0 = lado * 22, g = new T.Group(), tipo = lado < 0 ? 'cableTI' : 'cableRele';
+    const azar = Math.sin(i * 12.9 + lado * 4.1), Z = 23.3;  // ningún cable igual a otro
+    const curva = new T.CatmullRomCurve3([V(x0 + lado * 15, y, Z), V(x0 + lado * 32, y, Z), V(x0 + lado * (44 + azar * 2), y + azar * 1.1, 26 + azar * 2.4), V(lado * 84, y, 25 + azar * 1.5), V(lado * 100, y + azar * 3, 22)]);
+    g.add(malla(new T.TubeGeometry(curva, 60, 1.9, 16), MAT.CABLE, tipo, {borna: i}));
+    const revX = (p, m) => { const o = malla(new T.LatheGeometry(p.map(([r, h]) => new T.Vector2(r, h)), 24), m, tipo, {borna: i}); o.rotation.z = lado * -Math.PI / 2; o.position.set(x0, y, Z); g.add(o); return o; };
+    // terminal de ojal M4: paleta con su taladro, caña y collarín
+    const s = new T.Shape(); const n = 24; for (let q = 0; q <= n; q++) { const w = 0.5 + q / n * (2 * Math.PI - 1); s[q ? 'lineTo' : 'moveTo'](lado * 4 * Math.cos(w), 4 * Math.sin(w)); } s.lineTo(lado * 7, -1.9); s.lineTo(lado * 7, 1.9);
+    const ag = new T.Path(); ag.absarc(0, 0, 2.15, 0, 2 * Math.PI, true); s.holes.push(ag);
+    const oj = malla(new T.ExtrudeGeometry(s, {depth: 0.7, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelOffset: -0.12, bevelSegments: 1, curveSegments: 24}), MAT.METAL, tipo, {borna: i}); oj.position.set(x0, y, 21.14); g.add(oj);
+    revX([[0, 6.2], [1.2, 6.2], [2, 7.6], [2, 10], [0, 10]], MAT.METAL);
+    revX([[0, 9.4], [2.5, 9.4], [2.7, 9.8], [2.7, 17.5], [2.2, 18.2], [0, 18.2]], MAT.COLLARIN);
+    revX([[1.95, 20], [2.5, 20], [2.5, 29], [1.95, 29]], MAT.MANGUITO);
+    const t = rotulo(f, 7.4, 3.6, '#f4f1e6', 1.05); t.position.set(x0 + lado * 24.5, y, Z + 2.56); t.scale.set(0.72, 0.9, 1);
     g.add(t);
     regletero.add(g);
     bornas[i][lado < 0 ? 'cableTI' : 'cableRele'] = {g, lado};
   }
   const l = (...p) => p;
+  const llega = [V(-98, y, 24), V(-84, y, 25), V(-66, y, 26), V(-54, y, 23.3), V(-38, y, 23.3)];
   caminos.push({
-    entero: new T.CatmullRomCurve3(l(V(-98, y, 24), V(-84, y, 25), V(-62, y, 27), V(-50, y, 24.7), V(-36, y, 24.7), V(-25, y, 26), V(-16, y, Z_BARRA), V(6, y, Z_BARRA), V(25, y, Z_BARRA), V(30, y, 26), V(41, y, 24.7), V(56, y, 24.7), V(68, y, 27), V(84, y, 25), V(98, y, 24)), false, 'catmullrom', 0.2),
-    corto: new T.CatmullRomCurve3(l(V(-98, y, 24), V(-84, y, 25), V(-62, y, 27), V(-50, y, 24.7), V(-36, y, 24.7), V(-25, y, 26), V(-17, y, Z_BARRA), V(X_TI, y, 34), V(X_TI, y, 60), V(X_TI, y, 72), V(X_TI, y - 3, 73.5), V(X_TI, BORNA.eje + 2, 73.5)), false, 'catmullrom', 0.1)
+    entero: new T.CatmullRomCurve3([...llega, V(-27, y, 22), V(-14, y, Z_BARRA), V(2, y, 22), V(14, y, Z_BARRA), V(27, y, 22), V(38, y, 23.3), V(54, y, 23.3), V(66, y, 26), V(84, y, 25), V(98, y, 24)], false, 'catmullrom', 0.2),
+    corto: new T.CatmullRomCurve3([...llega, V(X_TI - 1, y, 24), V(X_TI, y, 30), V(X_TI, y, 48), V(X_TI, y, 59), V(X_TI, y - 3, 60.7), V(X_TI, BORNA.eje + 2, 60.7)], false, 'catmullrom', 0.1)
   });
 });
 
 /* Puente de cortocircuito de cuatro polos */
 const puente = new T.Group();
 for (let i = 0; i < 4; i++) {
-  const c = malla(new T.CylinderGeometry(1.95, 1.95, 16, 24), MAT.METAL, 'puente'); c.rotation.x = Math.PI / 2; c.position.set(X_TI, BORNA.eje + i * 8, 62); puente.add(c);
+  const c = malla(new T.CylinderGeometry(1.95, 1.95, 16, 24), MAT.METAL, 'puente'); c.rotation.x = Math.PI / 2; c.position.set(X_TI, BORNA.eje + i * BORNA.paso, 49.2); puente.add(c);
 }
-puente.add(malla(extruir([[[X_TI - 4.5, 64, 0], [X_TI - 4.5, 74, -0.2], [X_TI - 2.5, 76, 0], [X_TI + 2.5, 76, -0.2], [X_TI + 4.5, 74, 0], [X_TI + 4.5, 64, 0]]], 0.5, ANCHO - 0.2, 0.5), MAT.MANDO, 'puente'));
+puente.add(malla(extruir([[[X_TI - 4.5, 51.2, 0], [X_TI - 4.5, 61.2, -0.2], [X_TI - 2.5, 63.2, 0], [X_TI + 2.5, 63.2, -0.2], [X_TI + 4.5, 61.2, 0], [X_TI + 4.5, 51.2, 0]]], 2.5, ANCHO - 0.5, 0.5), MAT.MANDO, 'puente'));
 regletero.add(puente);
 
 /* Corriente alterna: bolitas que van y vienen, cada fase a 120 grados de la anterior.
@@ -297,7 +299,7 @@ function encuadrar(ya) {
   const t = V(0, 0, 0), dir = V(-0.62, 0.3, 1);
   let d;
   if (E.sacada < 0) { t.set(camara.aspect < 1 ? -16 : -60, camara.aspect < 1 ? 128 : 116, 30); d = camara.aspect < 1 ? 960 : 880; }
-  else { const y = (FASES.length - 1 - E.sacada) * BORNA.paso + 46; t.set(-y - (E.piezas ? 22 : 4), 2, E.piezas ? 124 : 108); d = (E.piezas ? 290 : 240) * (camara.aspect < 1 ? 1.55 : 1); dir.set(-1, 0.34, 0.72); }
+  else { const y = (FASES.length - 1 - E.sacada) * BORNA.paso + 46; t.set(-y - (E.piezas ? 26 : 7), 2, E.piezas ? 118 : 102); d = (E.piezas ? 290 : 240) * (camara.aspect < 1 ? 1.55 : 1); dir.set(-1, 0.34, 0.72); }
   const fin = {t, p: dir.normalize().multiplyScalar(d).add(t)};
   if (ya || quieto) { camara.position.copy(fin.p); mandos.target.copy(fin.t); } else vuelo = {p0: camara.position.clone(), t0: mandos.target.clone(), ...fin, k: 0};
 }
@@ -336,7 +338,7 @@ lz.addEventListener('pointerup', e => {
 lz.addEventListener('pointermove', e => { if (!e.buttons && e.pointerType === 'mouse') { const d = tocado(e); lz.style.cursor = d && (d.tipo === 'mando' || d.tipo === 'corredera' || d.tipo === 'puente' || d.auto !== undefined || d.tipo === 'canaleta') ? 'pointer' : ''; } });
 
 /* ---------- RÓTULOS DE LAS PIEZAS ---------- */
-const ROT = {cuerpo: ['Cuerpo', [0, 2, 12]], barraTI: ['Barra del transformador', [-24, 4, 24]], barraRele: ['Barra del relé', [30, 4, 24]], mando: ['Corredera', [8, 4, 39]], aprieteTI: ['Tornillo de apriete', [0, 0, 42]], tomaRele: ['Toma de prueba', [0, 0, 58]], tornilloTomaRele: ['Tornillo de la toma', [0, 0, 36]]};
+const ROT = {cuerpo: ['Cuerpo', [0, 2, 12]], barraTI: ['Barra del transformador', [-9, 7, 20]], barraRele: ['Barra del relé', [27, 7, 20]], mando: ['Corredera', [3, 7, 27]], tuercaTI: ['Tuerca M4', [0, 0, 25]], esparragoRele: ['Espárrago', [0, 0, 32]], tomaRele: ['Toma de prueba', [0, 0, 48]]};
 const rotulos = Object.entries(ROT).map(([pieza, [t, p]]) => { const e = document.createElement('b'); e.textContent = t; e.className = pieza; e.style.display = 'none'; $('rotulos').append(e); return {pieza, e, p: V(...p)}; });
 
 /* ---------- ANIMACIÓN ---------- */
@@ -376,9 +378,9 @@ function paso(ahora) {
     for (let j = 0; j < N; j++) {
       const s = j * 11 + 5 + va, ok = s > 0 && s < L;
       if (ok) c.getPointAt(s / L, P);
-      const dentro = P.x > -35 && P.x < 40, r = ok ? 1.25 : 0;
+      const dentro = P.x > -30 && P.x < 30, r = ok ? 1.25 : 0;
       // por fuera van sobre el cable, para que se vean
-      m4.makeScale(r, r, r).setPosition(P.x, P.y + (dentro && P.z < 50 ? 2.9 : 0), P.z + (dentro ? (P.z > 50 ? 3 : 0) : 1.9)); m.setMatrixAt(j, m4);
+      m4.makeScale(r, r, r).setPosition(P.x, P.y, P.z + (dentro ? (P.z > 50 ? 3 : 2.6) : 1.9)); m.setMatrixAt(j, m4);
       m4.makeScale(0, 0, 0); m.setMatrixAt(j + N, m4);
     }
     m.instanceMatrix.needsUpdate = true;
@@ -388,7 +390,7 @@ function paso(ahora) {
     rayos.forEach((r, i) => {
       r.visible = !!bornas[i].abiertaA; if (!r.visible) return;
       const a = r.geometry.attributes.position, y = bornas[i].g.position.y;
-      for (let j = 0; j < 9; j++) { const q = j / 8, n = quieto || j % 8 === 0 ? 0 : 1; a.setXYZ(j, 7.3 + q * 5.3, y + 7.1 + n * (Math.random() - .5) * 1.6, 29.6 + n * (Math.random() - .2) * 3.2); }
+      for (let j = 0; j < 9; j++) { const q = j / 8, n = quieto || j % 8 === 0 ? 0 : 1; a.setXYZ(j, 1.6 + q * 3.2, y + 7.5 + n * (Math.random() - .5) * 3, 22.6 + n * (Math.random() - .2) * 3.4); }
       a.needsUpdate = true;
     });
   }
@@ -407,6 +409,6 @@ function paso(ahora) {
   requestAnimationFrame(paso);
 }
 function empezar() { refrescar(); medir(); encuadrar(true); requestAnimationFrame(paso); }
-window.BORNA_PRUEBA = {E, bornas, sacar, render, autos, camara};
+window.BORNA_PRUEBA = {E, bornas, sacar, render, autos, camara, mandos};
 empezar();
 }
