@@ -156,7 +156,7 @@
     if (!ver) return;
     if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { ver.remove(); return; }
     const b = document.createElement('button');
-    b.type = 'button'; b.className = ver.className + ' llena'; b.textContent = 'Pantalla completa';
+    b.type = 'button'; b.className = ver.className + ' llena'; b.textContent = 'Pincha para verlo en grande';
     b.onclick = () => llenar(f); ver.replaceWith(b);
   });
 }
