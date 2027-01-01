@@ -51,6 +51,17 @@ h1{font-size:clamp(36px,5.6vw,76px);max-width:26ch}
 .ver::before{content:"";flex:none;border-left:15px solid;border-block:9px solid transparent}
 .ver.anil{background:var(--anil);color:#fff}
 .ver.llena::before{width:22px;height:14px;border:3px solid}
+/* Aviso de calidad: símbolo de corriente alterna. La onda a escalones se vuelve senoidal */
+.tras{flex:none}
+.potencia{display:flex;align-items:center;gap:14px;padding-top:16px}
+.potencia svg{flex:none;width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2}
+.bajo .potencia p,.obra .potencia p{margin:0;padding:0;font-size:16px;line-height:1.35}
+.potencia b{display:block;font-weight:700}
+.potencia .tosca{opacity:0;animation:tosca 3.2s 3}
+.potencia .limpia{stroke:var(--ambar);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:100;animation:limpia 3.2s 3}
+@keyframes tosca{0%,35%{opacity:1}60%,100%{opacity:0}}
+@keyframes limpia{0%,35%{stroke-dashoffset:100;opacity:0}36%{opacity:1}70%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.potencia path{animation:none!important}}
 @media(hover:hover){.ver:hover{background:var(--negro);color:#fff}.peli .ver:hover{background:#fff;color:var(--negro)}}
 h2{font-size:clamp(30px,3.6vw,48px)}
 
@@ -120,4 +131,4 @@ h2{font-size:clamp(30px,3.6vw,48px)}
 .hoja img{max-width:100%;max-height:calc(100dvh - 60px);cursor:zoom-in;background:#fff}
 .cerca .hoja{display:block;place-items:start}
 .cerca .hoja img{max-width:none;max-height:none;width:max(2400px,200vw);cursor:grab}
-@media(max-width:760px){.laminas,.portada{grid-template-columns:minmax(0,1fr)}.solo-ancho{display:none}.portada{padding-inline:0}.portada div{padding-inline:var(--lado)}.alzado,.peli .marco{margin-inline:0}.peli .marco{min-width:100%}.bajo{display:block;padding:0 0 28px}.bajo p{padding:16px var(--lado) 0}.marca span{display:block;margin:2px 0 0;padding:0;border:0;font-size:15px}.ver{display:flex;width:100%;justify-content:center;font-size:18px;min-height:56px;padding:0 20px}}
+@media(max-width:760px){.laminas,.portada{grid-template-columns:minmax(0,1fr)}.solo-ancho{display:none}.portada{padding-inline:0}.portada div{padding-inline:var(--lado)}.alzado,.peli .marco{margin-inline:0}.peli .marco{min-width:100%}.bajo{display:block;padding:0 0 28px}.bajo p{padding:16px var(--lado) 0}.bajo .potencia{padding:16px var(--lado) 0}.marca span{display:block;margin:2px 0 0;padding:0;border:0;font-size:15px}.ver{display:flex;width:100%;justify-content:center;font-size:18px;min-height:56px;padding:0 20px}}

@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://luispalleiro.com/">
 <link rel="canonical" href="https://luispalleiro.com/">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/estilo.css?v=7">
+<link rel="stylesheet" href="css/estilo.css?v=8">
 </head>
 <body>
 
@@ -146,6 +146,12 @@
     try { await (f.requestFullscreen ? f.requestFullscreen() : f.webkitRequestFullscreen()); await screen.orientation.lock('landscape'); }
     catch { /* en el ordenador no hay nada que girar */ }
   };
+  // Aviso de calidad: la onda escalonada (pocos píxeles) pasa a senoidal limpia. Va debajo: YouTube no deja poner nada sobre su reproductor.
+  const potencia = () => {
+    const d = document.createElement('div'); d.className = 'potencia';
+    d.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path class="tosca" d="M10 24V19h3.5V14h7V19H24V29h3.5V34h7V29H38V24"/><path class="limpia" pathLength="100" d="M10 24C14.7 10 19.3 10 24 24S33.3 38 38 24"/></svg><p><b>Súbele la potencia al vídeo</b>Rueda dentada › Calidad › la más alta</p>';
+    return d;
+  };
   document.addEventListener('click', e => {
     if (!location.protocol.startsWith('http') || e.ctrlKey || e.metaKey) return;
     const p = e.target.closest('[data-para]');
@@ -154,10 +160,11 @@
     e.preventDefault();
     const ver = document.querySelector('[data-para="' + caja.dataset.yt + '"]'), f = poner(caja);
     if (!ver) return;
-    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { ver.remove(); return; }
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { ver.replaceWith(potencia()); return; }
     const b = document.createElement('button');
     b.type = 'button'; b.className = ver.className + ' llena'; b.textContent = 'Pincha para verlo en grande';
-    b.onclick = () => llenar(f); ver.replaceWith(b);
+    b.onclick = () => llenar(f);
+    const t = document.createElement('div'); t.className = 'tras'; t.append(b, potencia()); ver.replaceWith(t);
   });
 }
 </script>
