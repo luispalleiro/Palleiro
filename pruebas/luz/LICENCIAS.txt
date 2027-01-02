@@ -1,0 +1,2 @@
+three.js, three-mesh-bvh, three-gpu-pathtracer, oidn-webgpu: licencia MIT.
+Pesos de Intel Open Image Denoise (rt_hdr_alb_nrm_small.tza): licencia Apache 2.0.
